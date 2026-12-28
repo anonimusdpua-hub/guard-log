@@ -1,4 +1,4 @@
-const CACHE_NAME = "guard-log-v9";
+const CACHE_NAME = "guard-log-v10";
 const FILES_TO_CACHE = ["./", "./index.html", "./manifest.json", "./icon.png"];
 
 self.addEventListener("install", event => {

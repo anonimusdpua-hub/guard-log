@@ -25,7 +25,7 @@
 <div class="field"><label for="carApartment">К — Квартира</label><input id="carApartment" placeholder="Номер квартири"></div>
 </div>
 <div class="field"><label for="carEntrance">П — Парадний</label><input id="carEntrance" placeholder="Номер парадного"></div>
-<div class="field"><label for="carPhoto">Фото автомобіля / номера</label><input id="carPhoto" type="file" accept="image/*" capture="environment"></div>
+<div class="field"><label for="carPhoto">Фото автомобіля / номера</label><input id="carPhoto" type="file" accept="image/*"></div>
 <img id="carPreview" class="photo hidden" alt="Попередній перегляд фото">
 <button class="primary" id="carSave" onclick="saveCar()">Зафіксувати в'їзд</button>
 <button class="secondary hidden" id="carCancel" onclick="resetCarForm()">Скасувати редагування</button>
@@ -78,20 +78,21 @@ async function switchTab(tab){activeTab=tab;$('carsSection').classList.toggle('h
 function setCarFilter(v){carFilter=v;render();}function setVisitorFilter(v){visitorFilter=v;render();}
 async function compressCarPhoto(file){
  if(!file||!file.type.startsWith('image/'))throw new Error('Оберіть файл зображення.');
- let bitmap=null,source=null;
+ let bitmap=null;
  try{
   if(typeof createImageBitmap==='function'){
-   try{bitmap=await createImageBitmap(file,{resizeWidth:1280,resizeHeight:1280,resizeQuality:'low',imageOrientation:'from-image'});source=bitmap;}catch{}
+   try{bitmap=await createImageBitmap(file,{resizeWidth:960,resizeHeight:960,resizeQuality:'low',imageOrientation:'from-image'});}catch{}
   }
+  let source=bitmap;
   if(!source){
    source=await new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Не вдалося відкрити фото.'));};img.src=url;});
   }
-  const maxSide=1280,scale=Math.min(1,maxSide/Math.max(source.width,source.height));
+  const maxSide=960,scale=Math.min(1,maxSide/Math.max(source.width,source.height));
   const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
   const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Не вдалося обробити фото.');
   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0,canvas.width,canvas.height);
   if(bitmap){bitmap.close();bitmap=null;}
-  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Не вдалося стиснути фото.')),'image/jpeg',0.55));
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Не вдалося стиснути фото.')),'image/jpeg',0.48));
   canvas.width=1;canvas.height=1;
   if(!blob||!blob.size)throw new Error('Фото вийшло порожнім після стиснення.');
   return blob;

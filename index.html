@@ -25,7 +25,7 @@
 <div class="field"><label for="carApartment">К — Квартира</label><input id="carApartment" placeholder="Номер квартири"></div>
 </div>
 <div class="field"><label for="carEntrance">П — Парадний</label><input id="carEntrance" placeholder="Номер парадного"></div>
-<div class="field"><label for="carPhoto">Фото автомобіля / номера</label><input id="carPhoto" type="file" accept="image/*"></div>
+<div class="field"><label>Фото автомобіля / номера</label><div class="grid2"><button type="button" class="secondary" onclick="document.getElementById('carCamera').click()">📷 Зробити фото</button><button type="button" class="secondary" onclick="document.getElementById('carGallery').click()">🖼️ Обрати з галереї</button></div><input id="carCamera" class="hidden" type="file" accept="image/*" capture="environment"><input id="carGallery" class="hidden" type="file" accept="image/*"></div>
 <img id="carPreview" class="photo hidden" alt="Попередній перегляд фото">
 <button class="primary" id="carSave" onclick="saveCar()">Зафіксувати в'їзд</button>
 <button class="secondary hidden" id="carCancel" onclick="resetCarForm()">Скасувати редагування</button>
@@ -98,7 +98,7 @@ async function compressCarPhoto(file){
   return blob;
  }finally{if(bitmap)bitmap.close();}
 }
-$('carPhoto').addEventListener('change',async e=>{
+async function handleCarPhotoChange(e){
  const f=e.target.files[0];carPhotoBlob=null;
  if(!f){$('carPreview').classList.add('hidden');return;}
  $('carPreview').classList.add('hidden');$('carSave').disabled=true;
@@ -110,7 +110,9 @@ $('carPhoto').addEventListener('change',async e=>{
   console.error(err);e.target.value='';carPhotoBlob=null;
   alert('Не вдалося обробити фото. Спробуйте зробити звичайне фото у форматі JPG.');
  }finally{$('carSave').disabled=false;}
-});
+}
+$('carCamera').addEventListener('change',handleCarPhotoChange);
+$('carGallery').addEventListener('change',handleCarPhotoChange);
 async function saveCar(){
  const carNumber=formatCarNumber($('carNumber').value);
  if(!carNumber){alert('Вкажіть номер автомобіля.');return;}
@@ -124,7 +126,7 @@ async function saveCar(){
   else alert('Не вдалося зберегти автомобіль: '+(err.message||'невідома помилка'));
  }
 }
-function resetCarForm(){$('carNumber').value='';$('carPhone').value='+380';$('carHouse').value='';$('carApartment').value='';$('carEntrance').value='';$('carPhoto').value='';$('carPreview').classList.add('hidden');carPhotoBlob=null;editingCar=null;$('carFormTitle').textContent="➕ В'їзд автомобіля";$('carSave').textContent="Зафіксувати в'їзд";$('carCancel').classList.add('hidden');}
+function resetCarForm(){$('carNumber').value='';$('carPhone').value='+380';$('carHouse').value='';$('carApartment').value='';$('carEntrance').value='';$('carCamera').value='';$('carGallery').value='';$('carPreview').classList.add('hidden');carPhotoBlob=null;editingCar=null;$('carFormTitle').textContent="➕ В'їзд автомобіля";$('carSave').textContent="Зафіксувати в'їзд";$('carCancel').classList.add('hidden');}
 async function editCar(id){const r=(await all('cars')).find(x=>x.id===id);if(!r)return;editingCar=id;$('carNumber').value=formatCarNumber(r.carNumber);$('carPhone').value=r.phone||'';$('carHouse').value=r.house||'';$('carApartment').value=r.apartment||'';$('carEntrance').value=r.entrance||'';carPhotoBlob=null;if(r.photo){$('carPreview').src=URL.createObjectURL(r.photo);$('carPreview').classList.remove('hidden');}else $('carPreview').classList.add('hidden');$('carFormTitle').textContent='✏️ Редагування автомобіля';$('carSave').textContent='Зберегти зміни';$('carCancel').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});}
 async function exitCar(id){const r=(await all('cars')).find(x=>x.id===id);if(!r||r.exitAt)return;if(confirm('Зафіксувати виїзд автомобіля '+r.carNumber+'?')){r.exitAt=stamp();r.updatedAt=stamp();await put('cars',r);render();}}
 async function deleteCar(id){if(confirm('Видалити запис автомобіля?')){await del('cars',id);render();}}

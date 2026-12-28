@@ -46,7 +46,7 @@
 <input class="search" id="visitorSearch" placeholder="Пошук за квартирою, ім'ям, типом" oninput="render()">
 <div class="toolbar"><button class="secondary" onclick="setVisitorFilter('inside')">Ще всередині</button><button class="secondary" onclick="setVisitorFilter('all')">Усі записи</button></div><div id="visitorList"></div></div>
 </section>
-<div class="panel"><h2>🧾 Звіт за сьогодні</h2><div id="shiftReport" class="notice"></div><button class="secondary" onclick="exportData()">Експортувати резервну копію JSON</button><div class="field"><label for="backupFile">Відновити дані з резервної копії</label><input id="backupFile" type="file" accept=".json,application/json"></div><button class="secondary" onclick="importData()">Імпортувати резервну копію JSON</button><p class="notice">Імпорт об’єднає записи: наявні дані не видаляються, а записи з однаковими ID оновлюються даними з копії. Перед імпортом рекомендується експортувати поточну базу.</p><p class="notice">Дані зберігаються на цьому пристрої та доступні офлайн. Для спільної бази на кількох телефонах потрібне окреме налаштування хмарної синхронізації.</p><div class="notice" id="storageStatus">Перевірка локального сховища…</div></div>
+<div class="panel"><h2>🧾 Звіт за сьогодні</h2><div id="shiftReport" class="notice"></div><button class="secondary" onclick="exportData()">Експортувати резервну копію JSON</button><button class="secondary" onclick="exportExcelCSV()">Експортувати журнал для Excel (CSV)</button><p class="notice">Файл CSV відкривається в Excel. Автомобілі та відвідувачі будуть в одному списку з окремою колонкою типу запису.</p><div class="field"><label for="backupFile">Відновити дані з резервної копії</label><input id="backupFile" type="file" accept=".json,application/json"></div><button class="secondary" onclick="importData()">Імпортувати резервну копію JSON</button><p class="notice">Імпорт об’єднає записи: наявні дані не видаляються, а записи з однаковими ID оновлюються даними з копії. Перед імпортом рекомендується експортувати поточну базу.</p><p class="notice">Дані зберігаються на цьому пристрої та доступні офлайн. Для спільної бази на кількох телефонах потрібне окреме налаштування хмарної синхронізації.</p><div class="notice" id="storageStatus">Перевірка локального сховища…</div></div>
 </main>
 <script>
 const DB_NAME='guard-log-db', DB_VERSION=1;let db,activeTab='cars',carFilter='inside',visitorFilter='inside',editingCar=null,editingVisitor=null,carPhotoBlob=null;
@@ -83,6 +83,30 @@ $('carList').innerHTML=cf.length?cf.map(x=>'<div class="record"><strong>🚗 '+e
 const vs=$('visitorSearch').value.toLowerCase().trim();const vf=visitors.filter(x=>(visitorFilter==='all'||!x.departureAt)&&[x.type,x.entrance,x.floor,x.apartment,x.resident,x.phone,x.note].join(' ').toLowerCase().includes(vs)).sort((a,b)=>new Date(b.arrivalAt)-new Date(a.arrivalAt));
 $('visitorList').innerHTML=vf.length?vf.map(x=>'<div class="record"><strong>👤 '+esc(x.type)+'</strong><span class="status '+(x.departureAt?'out':'')+'">'+(x.departureAt?'Вийшов':'Всередині')+'</span><div class="muted">Під’їзд: '+esc(x.entrance||'—')+' · Поверх: '+esc(x.floor||'—')+' · Кв.: '+esc(x.apartment||'—')+'</div><div class="muted">До кого: '+esc(x.resident||'—')+' · Тел.: '+esc(x.phone||'—')+'</div>'+(x.note?'<div class="muted">Примітка: '+esc(x.note)+'</div>':'')+'<div class="muted">Прихід: '+esc(fmt(x.arrivalAt))+'</div>'+(x.departureAt?'<div class="muted">Вихід: '+esc(fmt(x.departureAt))+'</div>':'')+'<button class="secondary small" onclick="editVisitor(\''+x.id+'\')">Редагувати</button>'+(x.departureAt?'':'<button class="success small" onclick="exitVisitor(\''+x.id+'\')">Позначити вихід</button>')+'<button class="danger small" onclick="deleteVisitor(\''+x.id+'\')">Видалити</button></div>').join(''):'<div class="empty">Відвідувачів не знайдено</div>';
 $('shiftReport').textContent='Сьогодні: автомобілів заїхало — '+cars.filter(x=>sameDay(x.entryAt)).length+'; виїхало — '+cars.filter(x=>sameDay(x.exitAt)).length+'; залишилось — '+activeCars.length+'. Відвідувачів прийшло — '+visitors.filter(x=>sameDay(x.arrivalAt)).length+'; вийшло — '+visitors.filter(x=>sameDay(x.departureAt)).length+'; ще всередині — '+activeVisitors.length+'.';}
+function csvCell(value){
+ let s=String(value??'');
+ if(/^[=+@\\-\\t\\r]/.test(s))s="'"+s;
+ return '"'+s.replace(/"/g,'""')+'"';
+}
+async function exportExcelCSV(){
+ try{
+  const [cars,visitors]=await Promise.all([all('cars'),all('visitors')]);
+  const headers=['Тип запису','Номер авто','Ім’я / тип відвідувача','Телефон','Під’їзд','Поверх','Квартира','До кого','Примітка','Дата і час в’їзду / приходу','Дата і час виїзду / виходу','Статус'];
+  const rows=[headers];
+  for(const x of cars){
+   rows.push(['Автомобіль',x.carNumber,x.name,x.phone,'','','','','',x.legacyTime||fmt(x.entryAt),fmt(x.exitAt),x.exitAt?'Виїхав':'На території']);
+  }
+  for(const x of visitors){
+   rows.push(['Відвідувач','',x.type,x.phone,x.entrance,x.floor,x.apartment,x.resident,x.note,fmt(x.arrivalAt),fmt(x.departureAt),x.departureAt?'Вийшов':'Всередині']);
+  }
+  const csv='\\uFEFF'+rows.map(row=>row.map(csvCell).join(';')).join('\\r\\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='zhurnal-ohorony-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }catch(e){console.error(e);alert('Не вдалося експортувати журнал: '+e.message);}
+}
 async function exportData(){const [cars,visitors]=await Promise.all([all('cars'),all('visitors')]);const safeCars=await Promise.all(cars.map(async x=>({...x,photo:x.photo?await blobToData(x.photo):null})));const data={exportedAt:stamp(),cars:safeCars,visitors};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='guard-log-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);}
 async function importData(){
  const file=$('backupFile').files[0];

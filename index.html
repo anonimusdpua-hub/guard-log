@@ -5,6 +5,12 @@
 <title>Журнал охорони</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111827">
 <style>
 :root{font-family:system-ui,-apple-system,Arial,sans-serif;color:#172033;background:#eef2f7}*{box-sizing:border-box}body{margin:0}header{background:#111827;color:#fff;padding:20px 16px;text-align:center}header h1{font-size:23px;margin:0}header p{margin:5px 0 0;color:#cbd5e1;font-size:13px}.wrap{max-width:720px;margin:auto;padding:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.stat,.panel{background:white;border-radius:14px;padding:14px;box-shadow:0 3px 12px #0f172a0c}.stat b{display:block;font-size:23px}.stat span{font-size:12px;color:#64748b}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.tab,button{border:0;border-radius:10px;padding:13px;font-weight:700;font-size:15px}.tab{background:#dbe3ef;color:#334155}.tab.active{background:#1d4ed8;color:white}.panel{margin-bottom:12px}.panel h2{font-size:18px;margin:0 0 12px}.field{margin:11px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}.field input,.field select,.field textarea,.search{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:12px;font:inherit;background:white}.field textarea{min-height:70px;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.primary{background:#2563eb;color:white;width:100%;margin-top:5px}.secondary{background:#e2e8f0;color:#1e293b}.danger{background:#fee2e2;color:#991b1b}.success{background:#dcfce7;color:#166534}.small{padding:9px 10px;font-size:13px;margin:5px 5px 0 0}.record{border-top:1px solid #e5eaf0;padding:13px 0}.record:first-child{border-top:0}.record strong{font-size:18px}.muted{color:#64748b;font-size:13px;margin-top:4px}.status{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;font-weight:700;margin-left:5px;background:#dcfce7;color:#166534}.status.out{background:#e2e8f0;color:#475569}.photo{display:block;max-width:100%;max-height:220px;border-radius:10px;margin-top:8px}.empty{text-align:center;color:#64748b;padding:22px 8px}.hidden{display:none!important}.toolbar{display:flex;gap:8px}.toolbar>*{flex:1}.notice{font-size:12px;color:#64748b;line-height:1.45}.topline{display:flex;justify-content:space-between;align-items:center;gap:8px}.topline h2{margin:0}.search{margin:12px 0}.badge{font-size:11px;color:#475569;background:#f1f5f9;border-radius:7px;padding:3px 7px}.timer{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 10px;border-radius:9px;background:#eff6ff;color:#1d4ed8;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}.timer.finished{background:#f1f5f9;color:#475569}.timer.overdue{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}.timer.overdue .timer-label{color:#991b1b}.timer-label{font-size:11px;font-weight:600;color:#64748b;margin-right:2px}
+.camera-modal{position:fixed;inset:0;z-index:9999;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;color:#fff}
+.camera-modal.open{display:flex}.camera-modal video{width:100%;max-height:72vh;object-fit:contain;background:#111}
+.camera-controls{display:flex;align-items:center;justify-content:center;gap:22px;padding:18px}
+.camera-controls button{min-width:74px}.camera-shutter{width:76px;height:76px;border-radius:50%;border:6px solid #fff;background:#fff;box-shadow:inset 0 0 0 3px #111}
+.camera-close{background:#333;color:#fff}.camera-hint{font-size:13px;color:#ddd;text-align:center;margin:8px 0}
+
 </style></head>
 <body>
 <header><h1>🛡️ Журнал охорони</h1><p>Облік автомобілів та відвідувачів ЖК</p></header>
@@ -25,7 +31,7 @@
 <div class="field"><label for="carApartment">К — Квартира</label><input id="carApartment" placeholder="Номер квартири"></div>
 </div>
 <div class="field"><label for="carEntrance">П — Парадний</label><input id="carEntrance" placeholder="Номер парадного"></div>
-<div class="field"><label>Фото автомобіля / номера</label><div class="grid2"><button type="button" class="secondary" onclick="document.getElementById('carCamera').click()">📷 Зробити фото</button><button type="button" class="secondary" onclick="document.getElementById('carGallery').click()">🖼️ Обрати з галереї</button></div><input id="carCamera" class="hidden" type="file" accept="image/*"><input id="carGallery" class="hidden" type="file" accept="image/*"></div>
+<div class="field"><label>Фото автомобіля / номера</label><div class="grid2"><button type="button" class="secondary" onclick="openCamera()">📷 Зробити фото</button><button type="button" class="secondary" onclick="document.getElementById('carGallery').click()">🖼️ Обрати з галереї</button></div><input id="carCamera" class="hidden" type="file" accept="image/*"><input id="carGallery" class="hidden" type="file" accept="image/*"></div>
 <img id="carPreview" class="photo hidden" alt="Попередній перегляд фото">
 <button class="primary" id="carSave" onclick="saveCar()">Зафіксувати в'їзд</button>
 <button class="secondary hidden" id="carCancel" onclick="resetCarForm()">Скасувати редагування</button>
@@ -50,7 +56,17 @@
 </section>
 <div class="panel"><h2>🧾 Звіт за сьогодні</h2><div id="shiftReport" class="notice"></div><button class="secondary" onclick="exportData()">Експортувати резервну копію JSON</button><button class="secondary" onclick="exportExcelCSV()">Експортувати журнал для Excel (CSV)</button><p class="notice">Файл CSV відкривається в Excel. Автомобілі та відвідувачі будуть в одному списку з окремою колонкою типу запису.</p><div class="field"><label for="backupFile">Відновити дані з резервної копії</label><input id="backupFile" type="file" accept=".json,application/json"></div><button class="secondary" onclick="importData()">Імпортувати резервну копію JSON</button><p class="notice">Імпорт об’єднає записи: наявні дані не видаляються, а записи з однаковими ID оновлюються даними з копії. Перед імпортом рекомендується експортувати поточну базу.</p><p class="notice">Дані зберігаються на цьому пристрої та доступні офлайн. Для спільної бази на кількох телефонах потрібне окреме налаштування хмарної синхронізації.</p><div class="notice" id="storageStatus">Перевірка локального сховища…</div></div>
 </main>
+
+<div id="cameraModal" class="camera-modal" aria-hidden="true">
+  <div class="camera-hint">Камера автомобіля · фото буде стиснуто перед збереженням</div>
+  <video id="cameraVideo" autoplay playsinline muted></video>
+  <div class="camera-controls">
+    <button type="button" class="camera-close" onclick="closeCamera()">Скасувати</button>
+    <button type="button" class="camera-shutter" aria-label="Зробити фото" onclick="takeCameraPhoto()"></button>
+  </div>
+</div>
 <script>
+
 const DB_NAME='guard-log-db', DB_VERSION=1;let db,activeTab='cars',carFilter='inside',visitorFilter='inside',editingCar=null,editingVisitor=null,carPhotoBlob=null;
 const $=id=>document.getElementById(id);
 function formatCarNumber(value){
@@ -98,17 +114,54 @@ async function compressCarPhoto(file){
   return blob;
  }finally{if(bitmap)bitmap.close();}
 }
+let cameraStream=null;
+async function openCamera(){
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Браузер не надає доступ до камери. Перевірте HTTPS.');
+  cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280,max:1280},height:{ideal:720,max:960}}});
+  const video=$('cameraVideo');video.srcObject=cameraStream;
+  $('cameraModal').classList.add('open');$('cameraModal').setAttribute('aria-hidden','false');
+  await video.play();
+ }catch(err){
+  console.error('Camera error:',err);
+  if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+  alert('Не вдалося відкрити камеру в додатку. Дозвольте доступ до камери для браузера. Також можна обрати фото з галереї.');
+ }
+}
+function closeCamera(){
+ $('cameraModal').classList.remove('open');$('cameraModal').setAttribute('aria-hidden','true');
+ const video=$('cameraVideo');video.pause();video.srcObject=null;
+ if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+}
+async function takeCameraPhoto(){
+ const video=$('cameraVideo');
+ if(!video.videoWidth||!video.videoHeight){alert('Камера ще завантажується. Спробуйте за мить.');return;}
+ const maxSide=1280,scale=Math.min(1,maxSide/Math.max(video.videoWidth,video.videoHeight));
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(video.videoWidth*scale));canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
+ const ctx=canvas.getContext('2d',{alpha:false});
+ if(!ctx){alert('Не вдалося підготувати фото.');return;}
+ ctx.drawImage(video,0,0,canvas.width,canvas.height);
+ $('carSave').disabled=true;
+ try{
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Не вдалося створити фото.')),'image/jpeg',0.68));
+  if(!blob||!blob.size)throw new Error('Порожнє фото.');
+  carPhotoBlob=blob;
+  $('carPreview').src=URL.createObjectURL(blob);$('carPreview').classList.remove('hidden');
+  closeCamera();
+ }catch(err){console.error(err);alert('Не вдалося підготувати фото. Спробуйте ще раз.');}
+ finally{canvas.width=1;canvas.height=1;$('carSave').disabled=false;}
+}
 async function handleCarPhotoChange(e){
  const f=e.target.files[0];carPhotoBlob=null;
  if(!f){$('carPreview').classList.add('hidden');return;}
  $('carPreview').classList.add('hidden');$('carSave').disabled=true;
  try{
   carPhotoBlob=await compressCarPhoto(f);
-  const u=URL.createObjectURL(carPhotoBlob);$('carPreview').src=u;$('carPreview').classList.remove('hidden');
-  console.info('Фото стиснуто:',Math.round(f.size/1024)+' KB → '+Math.round(carPhotoBlob.size/1024)+' KB');
+  $('carPreview').src=URL.createObjectURL(carPhotoBlob);$('carPreview').classList.remove('hidden');
  }catch(err){
   console.error(err);e.target.value='';carPhotoBlob=null;
-  alert('Не вдалося обробити фото. Спробуйте зробити звичайне фото у форматі JPG.');
+  alert('Не вдалося обробити фото. Спробуйте обрати менше фото або зробити знімок камерою в додатку.');
  }finally{$('carSave').disabled=false;}
 }
 $('carCamera').addEventListener('change',handleCarPhotoChange);

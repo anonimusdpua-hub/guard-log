@@ -3,9 +3,9 @@
   "short_name": "Охорона",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#111827",
+  "background_color": "#eef2f7",
   "theme_color": "#111827",
-  "description": "Журнал обліку автомобілів для охорони",
+  "description": "Офлайн-журнал обліку автомобілів і відвідувачів для охорони ЖК",
   "icons": [
     {
       "src": "icon.png",

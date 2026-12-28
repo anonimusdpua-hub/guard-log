@@ -69,8 +69,46 @@ function dataUrlBlob(url){try{const [meta,data]=url.split(',');const mime=(meta.
 async function migrateOld(){if(localStorage.getItem('guardMigrationV1'))return;let old=[];try{old=JSON.parse(localStorage.getItem('guardRecords')||'[]');}catch{}for(const r of old){const created=r.createdAt||r.timeISO||new Date().toISOString();await put('cars',{id:r.id||uid(),carNumber:r.carNumber||'',phone:r.phone||'',name:r.name||'',entryAt:created,exitAt:null,photo:r.photo?dataUrlBlob(r.photo):null,legacyTime:r.time||'',createdAt:created,updatedAt:stamp()});}localStorage.setItem('guardMigrationV1','done');}
 async function switchTab(tab){activeTab=tab;$('carsSection').classList.toggle('hidden',tab!=='cars');$('visitorsSection').classList.toggle('hidden',tab!=='visitors');$('carsTab').classList.toggle('active',tab==='cars');$('visitorsTab').classList.toggle('active',tab==='visitors');}
 function setCarFilter(v){carFilter=v;render();}function setVisitorFilter(v){visitorFilter=v;render();}
-$('carPhoto').addEventListener('change',e=>{const f=e.target.files[0];carPhotoBlob=f||null;if(f){const u=URL.createObjectURL(f);$('carPreview').src=u;$('carPreview').classList.remove('hidden');}else{$('carPreview').classList.add('hidden');}});
-async function saveCar(){const carNumber=$('carNumber').value.trim().toUpperCase();if(!carNumber){alert('Вкажіть номер автомобіля.');return;}const old=editingCar? (await all('cars')).find(x=>x.id===editingCar):null;const item={...(old||{}),id:editingCar||uid(),carNumber,phone:$('carPhone').value.trim(),house:$('carHouse').value.trim(),apartment:$('carApartment').value.trim(),entrance:$('carEntrance').value.trim(),photo:carPhotoBlob!==null?carPhotoBlob:(old?.photo||null),entryAt:old?.entryAt||stamp(),exitAt:old?.exitAt||null,createdAt:old?.createdAt||stamp(),updatedAt:stamp()};await put('cars',item);resetCarForm();render();}
+async function compressCarPhoto(file){
+ if(!file||!file.type.startsWith('image/'))throw new Error('Оберіть файл зображення.');
+ let bitmap;
+ try{bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});}
+ catch{bitmap=await new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Не вдалося відкрити фото.'));};img.src=url;});}
+ const maxSide=1440,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Не вдалося обробити фото.');
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+ if(bitmap.close)bitmap.close();
+ const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Не вдалося стиснути фото.')),'image/jpeg',0.72));
+ canvas.width=1;canvas.height=1;
+ return blob;
+}
+$('carPhoto').addEventListener('change',async e=>{
+ const f=e.target.files[0];carPhotoBlob=null;
+ if(!f){$('carPreview').classList.add('hidden');return;}
+ $('carPreview').classList.add('hidden');
+ try{
+  carPhotoBlob=await compressCarPhoto(f);
+  const u=URL.createObjectURL(carPhotoBlob);$('carPreview').src=u;$('carPreview').classList.remove('hidden');
+  console.info('Фото стиснуто:',Math.round(f.size/1024)+' KB → '+Math.round(carPhotoBlob.size/1024)+' KB');
+ }catch(err){
+  console.error(err);e.target.value='';carPhotoBlob=null;
+  alert('Не вдалося обробити фото. Спробуйте зробити звичайне фото у форматі JPG.');
+ }
+});
+async function saveCar(){
+ const carNumber=$('carNumber').value.trim().toUpperCase();
+ if(!carNumber){alert('Вкажіть номер автомобіля.');return;}
+ try{
+  const old=editingCar?(await all('cars')).find(x=>x.id===editingCar):null;
+  const item={...(old||{}),id:editingCar||uid(),carNumber,phone:$('carPhone').value.trim(),house:$('carHouse').value.trim(),apartment:$('carApartment').value.trim(),entrance:$('carEntrance').value.trim(),photo:carPhotoBlob!==null?carPhotoBlob:(old?.photo||null),entryAt:old?.entryAt||stamp(),exitAt:old?.exitAt||null,createdAt:old?.createdAt||stamp(),updatedAt:stamp()};
+  await put('cars',item);resetCarForm();await render();
+ }catch(err){
+  console.error(err);
+  if(err&&(['QuotaExceededError','NS_ERROR_DOM_QUOTA_REACHED'].includes(err.name)||err.name==='UnknownError'))alert('У телефоні недостатньо вільного місця для збереження фото. Звільніть трохи пам’яті та спробуйте ще раз. Запис не збережено.');
+  else alert('Не вдалося зберегти автомобіль: '+(err.message||'невідома помилка'));
+ }
+}
 function resetCarForm(){$('carNumber').value='';$('carPhone').value='+380';$('carHouse').value='';$('carApartment').value='';$('carEntrance').value='';$('carPhoto').value='';$('carPreview').classList.add('hidden');carPhotoBlob=null;editingCar=null;$('carFormTitle').textContent="➕ В'їзд автомобіля";$('carSave').textContent="Зафіксувати в'їзд";$('carCancel').classList.add('hidden');}
 async function editCar(id){const r=(await all('cars')).find(x=>x.id===id);if(!r)return;editingCar=id;$('carNumber').value=r.carNumber;$('carPhone').value=r.phone||'';$('carHouse').value=r.house||'';$('carApartment').value=r.apartment||'';$('carEntrance').value=r.entrance||'';carPhotoBlob=null;if(r.photo){$('carPreview').src=URL.createObjectURL(r.photo);$('carPreview').classList.remove('hidden');}else $('carPreview').classList.add('hidden');$('carFormTitle').textContent='✏️ Редагування автомобіля';$('carSave').textContent='Зберегти зміни';$('carCancel').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});}
 async function exitCar(id){const r=(await all('cars')).find(x=>x.id===id);if(!r||r.exitAt)return;if(confirm('Зафіксувати виїзд автомобіля '+r.carNumber+'?')){r.exitAt=stamp();r.updatedAt=stamp();await put('cars',r);render();}}

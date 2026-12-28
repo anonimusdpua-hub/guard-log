@@ -86,7 +86,7 @@ async function compressCarPhoto(file){
 $('carPhoto').addEventListener('change',async e=>{
  const f=e.target.files[0];carPhotoBlob=null;
  if(!f){$('carPreview').classList.add('hidden');return;}
- $('carPreview').classList.add('hidden');
+ $('carPreview').classList.add('hidden');$('carSave').disabled=true;
  try{
   carPhotoBlob=await compressCarPhoto(f);
   const u=URL.createObjectURL(carPhotoBlob);$('carPreview').src=u;$('carPreview').classList.remove('hidden');
@@ -94,7 +94,7 @@ $('carPhoto').addEventListener('change',async e=>{
  }catch(err){
   console.error(err);e.target.value='';carPhotoBlob=null;
   alert('Не вдалося обробити фото. Спробуйте зробити звичайне фото у форматі JPG.');
- }
+ }finally{$('carSave').disabled=false;}
 });
 async function saveCar(){
  const carNumber=$('carNumber').value.trim().toUpperCase();

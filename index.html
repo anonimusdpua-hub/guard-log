@@ -1,469 +1,90 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="uk">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Журнал охорони</title>
-
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#111827">
-
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Журнал охорони</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111827">
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f1f5f9;
-  color: #111827;
-}
-
-header {
-  background: #111827;
-  color: white;
-  text-align: center;
-  padding: 22px 15px;
-}
-
-header h1 {
-  margin: 0 0 6px;
-  font-size: 24px;
-}
-
-header p {
-  margin: 0;
-  opacity: 0.8;
-}
-
-.container {
-  max-width: 600px;
-  margin: auto;
-  padding: 15px;
-}
-
-.card {
-  background: white;
-  border-radius: 16px;
-  padding: 18px;
-  margin-bottom: 15px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-}
-
-h2 {
-  margin-top: 0;
-}
-
-label {
-  display: block;
-  font-weight: bold;
-  margin-top: 14px;
-  margin-bottom: 6px;
-}
-
-input {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  font-size: 16px;
-}
-
-button {
-  width: 100%;
-  margin-top: 12px;
-  padding: 14px;
-  border: none;
-  border-radius: 10px;
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-}
-
-.save-btn {
-  background: #2563eb;
-  margin-top: 16px;
-}
-
-.edit-btn {
-  background: #f59e0b;
-}
-
-.delete-btn {
-  background: #dc2626;
-}
-
-.record {
-  padding: 15px 0;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.record:last-child {
-  border-bottom: none;
-}
-
-.car {
-  font-size: 20px;
-  font-weight: bold;
-}
-
-.time {
-  color: #64748b;
-  font-size: 13px;
-  margin-top: 7px;
-}
-
-.photo-preview,
-.record img {
-  width: 100%;
-  margin-top: 12px;
-  border-radius: 12px;
-  max-height: 300px;
-  object-fit: cover;
-}
-
-.photo-preview {
-  display: none;
-}
-
-.search {
-  margin-bottom: 15px;
-}
-
-.empty {
-  text-align: center;
-  color: #64748b;
-  padding: 20px;
-}
-</style>
-</head>
-
+:root{font-family:system-ui,-apple-system,Arial,sans-serif;color:#172033;background:#eef2f7}*{box-sizing:border-box}body{margin:0}header{background:#111827;color:#fff;padding:20px 16px;text-align:center}header h1{font-size:23px;margin:0}header p{margin:5px 0 0;color:#cbd5e1;font-size:13px}.wrap{max-width:720px;margin:auto;padding:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.stat,.panel{background:white;border-radius:14px;padding:14px;box-shadow:0 3px 12px #0f172a0c}.stat b{display:block;font-size:23px}.stat span{font-size:12px;color:#64748b}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.tab,button{border:0;border-radius:10px;padding:13px;font-weight:700;font-size:15px}.tab{background:#dbe3ef;color:#334155}.tab.active{background:#1d4ed8;color:white}.panel{margin-bottom:12px}.panel h2{font-size:18px;margin:0 0 12px}.field{margin:11px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}.field input,.field select,.field textarea,.search{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:12px;font:inherit;background:white}.field textarea{min-height:70px;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.primary{background:#2563eb;color:white;width:100%;margin-top:5px}.secondary{background:#e2e8f0;color:#1e293b}.danger{background:#fee2e2;color:#991b1b}.success{background:#dcfce7;color:#166534}.small{padding:9px 10px;font-size:13px;margin:5px 5px 0 0}.record{border-top:1px solid #e5eaf0;padding:13px 0}.record:first-child{border-top:0}.record strong{font-size:18px}.muted{color:#64748b;font-size:13px;margin-top:4px}.status{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;font-weight:700;margin-left:5px;background:#dcfce7;color:#166534}.status.out{background:#e2e8f0;color:#475569}.photo{display:block;max-width:100%;max-height:220px;border-radius:10px;margin-top:8px}.empty{text-align:center;color:#64748b;padding:22px 8px}.hidden{display:none!important}.toolbar{display:flex;gap:8px}.toolbar>*{flex:1}.notice{font-size:12px;color:#64748b;line-height:1.45}.topline{display:flex;justify-content:space-between;align-items:center;gap:8px}.topline h2{margin:0}.search{margin:12px 0}.badge{font-size:11px;color:#475569;background:#f1f5f9;border-radius:7px;padding:3px 7px}
+</style></head>
 <body>
-
-<header>
-  <h1>🛡️ Журнал охорони</h1>
-  <p>Швидкий запис автомобілів</p>
-</header>
-
-<div class="container">
-
-  <div class="card">
-
-    <label>🚗 Номер автомобіля</label>
-    <input id="carNumber" placeholder="AA 1234 BB">
-
-    <label>📞 Номер телефону</label>
-    <input id="phone" value="+380" inputmode="tel">
-
-    <label>👤 Ім'я</label>
-    <input id="name" placeholder="Ім'я водія">
-
-    <label>📸 Фото автомобіля</label>
-    <input id="photo" type="file" accept="image/*" capture="environment">
-
-    <img id="preview" class="photo-preview">
-
-    <button class="save-btn" id="saveButton" onclick="saveRecord()">
-      💾 Зберегти запис
-    </button>
-
-  </div>
-
-  <div class="card">
-
-    <h2>📋 Записи</h2>
-
-    <input
-      class="search"
-      id="search"
-      placeholder="🔎 Пошук: номер, телефон або ім'я"
-      oninput="renderRecords()"
-    >
-
-    <div id="records"></div>
-
-  </div>
-
+<header><h1>🛡️ Журнал охорони</h1><p>Облік автомобілів та відвідувачів ЖК</p></header>
+<main class="wrap">
+<div class="stats">
+<div class="stat"><b id="carsInside">0</b><span>Авто на території</span></div>
+<div class="stat"><b id="visitorsInside">0</b><span>Відвідувачі всередині</span></div>
+<div class="stat"><b id="todayCount">0</b><span>Записів сьогодні</span></div>
 </div>
-
+<div class="tabs"><button class="tab active" id="carsTab" onclick="switchTab('cars')">🚗 Автомобілі</button><button class="tab" id="visitorsTab" onclick="switchTab('visitors')">👤 Відвідувачі</button></div>
+<section id="carsSection">
+<div class="panel">
+<h2 id="carFormTitle">➕ В'їзд автомобіля</h2>
+<div class="field"><label for="carNumber">Номер автомобіля *</label><input id="carNumber" placeholder="AA 1234 BB" autocomplete="off"></div>
+<div class="grid2">
+<div class="field"><label for="carPhone">Телефон</label><input id="carPhone" value="+380" inputmode="tel"></div>
+<div class="field"><label for="carName">Ім'я водія</label><input id="carName" placeholder="Ім'я"></div>
+</div>
+<div class="field"><label for="carPhoto">Фото автомобіля / номера</label><input id="carPhoto" type="file" accept="image/*" capture="environment"></div>
+<img id="carPreview" class="photo hidden" alt="Попередній перегляд фото">
+<button class="primary" id="carSave" onclick="saveCar()">Зафіксувати в'їзд</button>
+<button class="secondary hidden" id="carCancel" onclick="resetCarForm()">Скасувати редагування</button>
+</div>
+<div class="panel"><div class="topline"><h2>📋 Журнал автомобілів</h2><span class="badge" id="carCount">0 записів</span></div>
+<input class="search" id="carSearch" placeholder="Пошук за номером, телефоном, ім'ям" oninput="render()">
+<div class="toolbar"><button class="secondary" onclick="setCarFilter('inside')">На території</button><button class="secondary" onclick="setCarFilter('all')">Усі записи</button></div>
+<div id="carList"></div></div>
+</section>
+<section id="visitorsSection" class="hidden">
+<div class="panel"><h2 id="visitorFormTitle">➕ Прихід відвідувача</h2>
+<div class="field"><label for="visitorType">Тип відвідувача *</label><select id="visitorType"><option>Гість</option><option>Доставка</option><option>Кур'єр</option><option>Таксі</option><option>Інше</option></select></div>
+<div class="grid2"><div class="field"><label for="entrance">Парадний вхід / під'їзд</label><input id="entrance" placeholder="№ під'їзду"></div><div class="field"><label for="floor">Поверх</label><input id="floor" inputmode="numeric" placeholder="Поверх"></div></div>
+<div class="grid2"><div class="field"><label for="apartment">Квартира</label><input id="apartment" placeholder="№ квартири"></div><div class="field"><label for="resident">До кого прямує</label><input id="resident" placeholder="Ім'я мешканця"></div></div>
+<div class="field"><label for="visitorPhone">Телефон (необов'язково)</label><input id="visitorPhone" inputmode="tel" placeholder="+380..."></div>
+<div class="field"><label for="visitorNote">Примітка</label><textarea id="visitorNote" placeholder="Додаткова інформація"></textarea></div>
+<button class="primary" id="visitorSave" onclick="saveVisitor()">Зафіксувати прихід</button><button class="secondary hidden" id="visitorCancel" onclick="resetVisitorForm()">Скасувати редагування</button>
+</div>
+<div class="panel"><div class="topline"><h2>📋 Журнал відвідувачів</h2><span class="badge" id="visitorCount">0 записів</span></div>
+<input class="search" id="visitorSearch" placeholder="Пошук за квартирою, ім'ям, типом" oninput="render()">
+<div class="toolbar"><button class="secondary" onclick="setVisitorFilter('inside')">Ще всередині</button><button class="secondary" onclick="setVisitorFilter('all')">Усі записи</button></div><div id="visitorList"></div></div>
+</section>
+<div class="panel"><h2>🧾 Звіт за сьогодні</h2><div id="shiftReport" class="notice"></div><button class="secondary" onclick="exportData()">Експортувати резервну копію JSON</button><p class="notice">Дані зберігаються на цьому пристрої та доступні офлайн. Для спільної бази на кількох телефонах потрібне окреме налаштування хмарної синхронізації.</p><div class="notice" id="storageStatus">Перевірка локального сховища…</div></div>
+</main>
 <script>
-
-let photoData = "";
-let editingIndex = null;
-
-const photoInput = document.getElementById("photo");
-const preview = document.getElementById("preview");
-
-photoInput.addEventListener("change", function(event) {
-
-  const file = event.target.files[0];
-
-  if (!file) return;
-
-  const reader = new FileReader();
-
-  reader.onload = function(e) {
-    photoData = e.target.result;
-    preview.src = photoData;
-    preview.style.display = "block";
-  };
-
-  reader.readAsDataURL(file);
-
-});
-
-
-function saveRecord() {
-
-  const carNumber =
-    document.getElementById("carNumber").value.trim();
-
-  const phone =
-    document.getElementById("phone").value.trim();
-
-  const name =
-    document.getElementById("name").value.trim();
-
-
-  if (!carNumber) {
-    alert("Введіть номер автомобіля!");
-    return;
-  }
-
-
-  const records =
-    JSON.parse(localStorage.getItem("guardRecords") || "[]");
-
-
-  if (editingIndex !== null) {
-
-    records[editingIndex] = {
-      ...records[editingIndex],
-      carNumber: carNumber,
-      phone: phone,
-      name: name,
-      photo: photoData
-    };
-
-    editingIndex = null;
-
-    document.getElementById("saveButton").innerHTML =
-      "💾 Зберегти запис";
-
-  } else {
-
-    records.unshift({
-      carNumber: carNumber,
-      phone: phone,
-      name: name,
-      time: new Date().toLocaleString("uk-UA"),
-      photo: photoData
-    });
-
-  }
-
-
-  localStorage.setItem(
-    "guardRecords",
-    JSON.stringify(records)
-  );
-
-
-  clearForm();
-
-  renderRecords();
-
-}
-
-
-function editRecord(index) {
-
-  const records =
-    JSON.parse(localStorage.getItem("guardRecords") || "[]");
-
-  const record = records[index];
-
-
-  document.getElementById("carNumber").value =
-    record.carNumber;
-
-  document.getElementById("phone").value =
-    record.phone;
-
-  document.getElementById("name").value =
-    record.name;
-
-
-  photoData = record.photo || "";
-
-
-  if (photoData) {
-    preview.src = photoData;
-    preview.style.display = "block";
-  } else {
-    preview.style.display = "none";
-  }
-
-
-  editingIndex = index;
-
-
-  document.getElementById("saveButton").innerHTML =
-    "✅ Зберегти зміни";
-
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-
-}
-
-
-function deleteRecord(index) {
-
-  if (!confirm("Видалити цей запис?")) return;
-
-
-  const records =
-    JSON.parse(localStorage.getItem("guardRecords") || "[]");
-
-  records.splice(index, 1);
-
-
-  localStorage.setItem(
-    "guardRecords",
-    JSON.stringify(records)
-  );
-
-
-  renderRecords();
-
-}
-
-
-function clearForm() {
-
-  document.getElementById("carNumber").value = "";
-
-  document.getElementById("phone").value = "+380";
-
-  document.getElementById("name").value = "";
-
-  document.getElementById("photo").value = "";
-
-  preview.style.display = "none";
-
-  photoData = "";
-
-}
-
-
-function renderRecords() {
-
-  const records =
-    JSON.parse(localStorage.getItem("guardRecords") || "[]");
-
-
-  const search =
-    document.getElementById("search").value
-      .toLowerCase()
-      .trim();
-
-
-  const container =
-    document.getElementById("records");
-
-
-  const filtered = records
-    .map(function(record, index) {
-      return {
-        ...record,
-        originalIndex: index
-      };
-    })
-    .filter(function(record) {
-
-      const text = (
-        record.carNumber + " " +
-        record.phone + " " +
-        record.name
-      ).toLowerCase();
-
-      return text.includes(search);
-
-    });
-
-
-  if (filtered.length === 0) {
-
-    container.innerHTML =
-      '<div class="empty">Записів не знайдено</div>';
-
-    return;
-
-  }
-
-
-  container.innerHTML =
-    filtered.map(function(record) {
-
-      return `
-
-        <div class="record">
-
-          <div class="car">
-            🚗 ${record.carNumber}
-          </div>
-
-          <div>
-            👤 ${record.name || "—"}
-          </div>
-
-          <div>
-            📞 ${record.phone || "—"}
-          </div>
-
-          <div class="time">
-            🕒 ${record.time}
-          </div>
-
-          ${
-            record.photo
-              ? `<img src="${record.photo}">`
-              : ""
-          }
-
-          <button
-            class="edit-btn"
-            onclick="editRecord(${record.originalIndex})"
-          >
-            ✏️ Редагувати
-          </button>
-
-          <button
-            class="delete-btn"
-            onclick="deleteRecord(${record.originalIndex})"
-          >
-            🗑️ Видалити запис
-          </button>
-
-        </div>
-
-      `;
-
-    }).join("");
-
-}
-
-
-renderRecords();
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
-  });
-}
-</script>
-
-</body>
-</html>
+const DB_NAME='guard-log-db', DB_VERSION=1;let db,activeTab='cars',carFilter='inside',visitorFilter='inside',editingCar=null,editingVisitor=null,carPhotoBlob=null;
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains('cars'))d.createObjectStore('cars',{keyPath:'id'});if(!d.objectStoreNames.contains('visitors'))d.createObjectStore('visitors',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function tx(store,mode='readonly'){return db.transaction(store,mode).objectStore(store);}
+function all(store){return new Promise((resolve,reject)=>{const r=tx(store).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
+function put(store,item){return new Promise((resolve,reject)=>{const r=tx(store,'readwrite').put(item);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});}
+function del(store,id){return new Promise((resolve,reject)=>{const r=tx(store,'readwrite').delete(id);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});}
+function uid(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function stamp(){return new Date().toISOString();}
+function fmt(v){return v?new Date(v).toLocaleString('uk-UA'):'—';}
+function sameDay(v){return v&&new Date(v).toDateString()===new Date().toDateString();}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function dataUrlBlob(url){try{const [meta,data]=url.split(',');const mime=(meta.match(/:(.*?);/)||[])[1]||'image/jpeg';const bin=atob(data);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:mime});}catch{return null;}}
+async function migrateOld(){if(localStorage.getItem('guardMigrationV1'))return;let old=[];try{old=JSON.parse(localStorage.getItem('guardRecords')||'[]');}catch{}for(const r of old){const created=r.createdAt||r.timeISO||new Date().toISOString();await put('cars',{id:r.id||uid(),carNumber:r.carNumber||'',phone:r.phone||'',name:r.name||'',entryAt:created,exitAt:null,photo:r.photo?dataUrlBlob(r.photo):null,legacyTime:r.time||'',createdAt:created,updatedAt:stamp()});}localStorage.setItem('guardMigrationV1','done');}
+async function switchTab(tab){activeTab=tab;$('carsSection').classList.toggle('hidden',tab!=='cars');$('visitorsSection').classList.toggle('hidden',tab!=='visitors');$('carsTab').classList.toggle('active',tab==='cars');$('visitorsTab').classList.toggle('active',tab==='visitors');}
+function setCarFilter(v){carFilter=v;render();}function setVisitorFilter(v){visitorFilter=v;render();}
+$('carPhoto').addEventListener('change',e=>{const f=e.target.files[0];carPhotoBlob=f||null;if(f){const u=URL.createObjectURL(f);$('carPreview').src=u;$('carPreview').classList.remove('hidden');}else{$('carPreview').classList.add('hidden');}});
+async function saveCar(){const carNumber=$('carNumber').value.trim().toUpperCase();if(!carNumber){alert('Вкажіть номер автомобіля.');return;}const old=editingCar? (await all('cars')).find(x=>x.id===editingCar):null;const item={...(old||{}),id:editingCar||uid(),carNumber,phone:$('carPhone').value.trim(),name:$('carName').value.trim(),photo:carPhotoBlob!==null?carPhotoBlob:(old?.photo||null),entryAt:old?.entryAt||stamp(),exitAt:old?.exitAt||null,createdAt:old?.createdAt||stamp(),updatedAt:stamp()};await put('cars',item);resetCarForm();render();}
+function resetCarForm(){$('carNumber').value='';$('carPhone').value='+380';$('carName').value='';$('carPhoto').value='';$('carPreview').classList.add('hidden');carPhotoBlob=null;editingCar=null;$('carFormTitle').textContent="➕ В'їзд автомобіля";$('carSave').textContent="Зафіксувати в'їзд";$('carCancel').classList.add('hidden');}
+async function editCar(id){const r=(await all('cars')).find(x=>x.id===id);if(!r)return;editingCar=id;$('carNumber').value=r.carNumber;$('carPhone').value=r.phone||'';$('carName').value=r.name||'';carPhotoBlob=null;if(r.photo){$('carPreview').src=URL.createObjectURL(r.photo);$('carPreview').classList.remove('hidden');}else $('carPreview').classList.add('hidden');$('carFormTitle').textContent='✏️ Редагування автомобіля';$('carSave').textContent='Зберегти зміни';$('carCancel').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});}
+async function exitCar(id){const r=(await all('cars')).find(x=>x.id===id);if(!r||r.exitAt)return;if(confirm('Зафіксувати виїзд автомобіля '+r.carNumber+'?')){r.exitAt=stamp();r.updatedAt=stamp();await put('cars',r);render();}}
+async function deleteCar(id){if(confirm('Видалити запис автомобіля?')){await del('cars',id);render();}}
+async function saveVisitor(){const type=$('visitorType').value;const old=editingVisitor?(await all('visitors')).find(x=>x.id===editingVisitor):null;const item={...(old||{}),id:editingVisitor||uid(),type,entrance:$('entrance').value.trim(),floor:$('floor').value.trim(),apartment:$('apartment').value.trim(),resident:$('resident').value.trim(),phone:$('visitorPhone').value.trim(),note:$('visitorNote').value.trim(),arrivalAt:old?.arrivalAt||stamp(),departureAt:old?.departureAt||null,createdAt:old?.createdAt||stamp(),updatedAt:stamp()};if(!item.apartment&&!item.resident&&!item.note&&!item.entrance){alert('Додайте хоча б квартиру, ім’я мешканця або примітку.');return;}await put('visitors',item);resetVisitorForm();render();}
+function resetVisitorForm(){$('visitorType').value='Гість';['entrance','floor','apartment','resident','visitorPhone','visitorNote'].forEach(id=>$(id).value='');editingVisitor=null;$('visitorFormTitle').textContent='➕ Прихід відвідувача';$('visitorSave').textContent='Зафіксувати прихід';$('visitorCancel').classList.add('hidden');}
+async function editVisitor(id){const r=(await all('visitors')).find(x=>x.id===id);if(!r)return;editingVisitor=id;$('visitorType').value=r.type||'Гість';$('entrance').value=r.entrance||'';$('floor').value=r.floor||'';$('apartment').value=r.apartment||'';$('resident').value=r.resident||'';$('visitorPhone').value=r.phone||'';$('visitorNote').value=r.note||'';$('visitorFormTitle').textContent='✏️ Редагування відвідувача';$('visitorSave').textContent='Зберегти зміни';$('visitorCancel').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});}
+async function exitVisitor(id){const r=(await all('visitors')).find(x=>x.id===id);if(!r||r.departureAt)return;if(confirm('Зафіксувати вихід відвідувача?')){r.departureAt=stamp();r.updatedAt=stamp();await put('visitors',r);render();}}
+async function deleteVisitor(id){if(confirm('Видалити запис відвідувача?')){await del('visitors',id);render();}}
+function photoHTML(blob){if(!blob)return'';const url=URL.createObjectURL(blob);return '<img class="photo" src="'+url+'" alt="Фото автомобіля">';}
+async function render(){const [cars,visitors]=await Promise.all([all('cars'),all('visitors')]);const activeCars=cars.filter(x=>!x.exitAt),activeVisitors=visitors.filter(x=>!x.departureAt);$('carsInside').textContent=activeCars.length;$('visitorsInside').textContent=activeVisitors.length;$('todayCount').textContent=cars.filter(x=>sameDay(x.entryAt)).length+visitors.filter(x=>sameDay(x.arrivalAt)).length;$('carCount').textContent=cars.length+' записів';$('visitorCount').textContent=visitors.length+' записів';
+const cs=$('carSearch').value.toLowerCase().trim();const cf=cars.filter(x=>(carFilter==='all'||!x.exitAt)&&[x.carNumber,x.phone,x.name].join(' ').toLowerCase().includes(cs)).sort((a,b)=>new Date(b.entryAt)-new Date(a.entryAt));
+$('carList').innerHTML=cf.length?cf.map(x=>'<div class="record"><strong>🚗 '+esc(x.carNumber)+'</strong><span class="status '+(x.exitAt?'out':'')+'">'+(x.exitAt?'Виїхав':'На території')+'</span><div class="muted">👤 '+esc(x.name||'—')+' · ☎ '+esc(x.phone||'—')+'</div><div class="muted">В’їзд: '+esc(x.legacyTime||fmt(x.entryAt))+'</div>'+(x.exitAt?'<div class="muted">Виїзд: '+esc(fmt(x.exitAt))+'</div>':'')+photoHTML(x.photo)+'<button class="secondary small" onclick="editCar(\''+x.id+'\')">Редагувати</button>'+(x.exitAt?'':'<button class="success small" onclick="exitCar(\''+x.id+'\')">Позначити виїзд</button>')+'<button class="danger small" onclick="deleteCar(\''+x.id+'\')">Видалити</button></div>').join(''):'<div class="empty">Автомобілів не знайдено</div>';
+const vs=$('visitorSearch').value.toLowerCase().trim();const vf=visitors.filter(x=>(visitorFilter==='all'||!x.departureAt)&&[x.type,x.entrance,x.floor,x.apartment,x.resident,x.phone,x.note].join(' ').toLowerCase().includes(vs)).sort((a,b)=>new Date(b.arrivalAt)-new Date(a.arrivalAt));
+$('visitorList').innerHTML=vf.length?vf.map(x=>'<div class="record"><strong>👤 '+esc(x.type)+'</strong><span class="status '+(x.departureAt?'out':'')+'">'+(x.departureAt?'Вийшов':'Всередині')+'</span><div class="muted">Під’їзд: '+esc(x.entrance||'—')+' · Поверх: '+esc(x.floor||'—')+' · Кв.: '+esc(x.apartment||'—')+'</div><div class="muted">До кого: '+esc(x.resident||'—')+' · Тел.: '+esc(x.phone||'—')+'</div>'+(x.note?'<div class="muted">Примітка: '+esc(x.note)+'</div>':'')+'<div class="muted">Прихід: '+esc(fmt(x.arrivalAt))+'</div>'+(x.departureAt?'<div class="muted">Вихід: '+esc(fmt(x.departureAt))+'</div>':'')+'<button class="secondary small" onclick="editVisitor(\''+x.id+'\')">Редагувати</button>'+(x.departureAt?'':'<button class="success small" onclick="exitVisitor(\''+x.id+'\')">Позначити вихід</button>')+'<button class="danger small" onclick="deleteVisitor(\''+x.id+'\')">Видалити</button></div>').join(''):'<div class="empty">Відвідувачів не знайдено</div>';
+$('shiftReport').textContent='Сьогодні: автомобілів заїхало — '+cars.filter(x=>sameDay(x.entryAt)).length+'; виїхало — '+cars.filter(x=>sameDay(x.exitAt)).length+'; залишилось — '+activeCars.length+'. Відвідувачів прийшло — '+visitors.filter(x=>sameDay(x.arrivalAt)).length+'; вийшло — '+visitors.filter(x=>sameDay(x.departureAt)).length+'; ще всередині — '+activeVisitors.length+'.';}
+async function exportData(){const [cars,visitors]=await Promise.all([all('cars'),all('visitors')]);const safeCars=await Promise.all(cars.map(async x=>({...x,photo:x.photo?await blobToData(x.photo):null})));const data={exportedAt:stamp(),cars:safeCars,visitors};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='guard-log-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);}
+function blobToData(blob){return new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(blob);});}
+(async()=>{try{db=await openDB();await migrateOld();$('storageStatus').textContent='✓ Локальна база активна. Дані залишаються на цьому телефоні.';await render();}catch(e){console.error(e);$('storageStatus').textContent='Помилка локальної бази: '+e.message;alert('Не вдалося відкрити локальну базу даних.');}})();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script></body></html>

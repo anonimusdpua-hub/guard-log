@@ -46,7 +46,7 @@
 <input class="search" id="visitorSearch" placeholder="Пошук за квартирою, ім'ям, типом" oninput="render()">
 <div class="toolbar"><button class="secondary" onclick="setVisitorFilter('inside')">Ще всередині</button><button class="secondary" onclick="setVisitorFilter('all')">Усі записи</button></div><div id="visitorList"></div></div>
 </section>
-<div class="panel"><h2>🧾 Звіт за сьогодні</h2><div id="shiftReport" class="notice"></div><button class="secondary" onclick="exportData()">Експортувати резервну копію JSON</button><p class="notice">Дані зберігаються на цьому пристрої та доступні офлайн. Для спільної бази на кількох телефонах потрібне окреме налаштування хмарної синхронізації.</p><div class="notice" id="storageStatus">Перевірка локального сховища…</div></div>
+<div class="panel"><h2>🧾 Звіт за сьогодні</h2><div id="shiftReport" class="notice"></div><button class="secondary" onclick="exportData()">Експортувати резервну копію JSON</button><div class="field"><label for="backupFile">Відновити дані з резервної копії</label><input id="backupFile" type="file" accept=".json,application/json"></div><button class="secondary" onclick="importData()">Імпортувати резервну копію JSON</button><p class="notice">Імпорт об’єднає записи: наявні дані не видаляються, а записи з однаковими ID оновлюються даними з копії. Перед імпортом рекомендується експортувати поточну базу.</p><p class="notice">Дані зберігаються на цьому пристрої та доступні офлайн. Для спільної бази на кількох телефонах потрібне окреме налаштування хмарної синхронізації.</p><div class="notice" id="storageStatus">Перевірка локального сховища…</div></div>
 </main>
 <script>
 const DB_NAME='guard-log-db', DB_VERSION=1;let db,activeTab='cars',carFilter='inside',visitorFilter='inside',editingCar=null,editingVisitor=null,carPhotoBlob=null;
@@ -84,6 +84,30 @@ const vs=$('visitorSearch').value.toLowerCase().trim();const vf=visitors.filter(
 $('visitorList').innerHTML=vf.length?vf.map(x=>'<div class="record"><strong>👤 '+esc(x.type)+'</strong><span class="status '+(x.departureAt?'out':'')+'">'+(x.departureAt?'Вийшов':'Всередині')+'</span><div class="muted">Під’їзд: '+esc(x.entrance||'—')+' · Поверх: '+esc(x.floor||'—')+' · Кв.: '+esc(x.apartment||'—')+'</div><div class="muted">До кого: '+esc(x.resident||'—')+' · Тел.: '+esc(x.phone||'—')+'</div>'+(x.note?'<div class="muted">Примітка: '+esc(x.note)+'</div>':'')+'<div class="muted">Прихід: '+esc(fmt(x.arrivalAt))+'</div>'+(x.departureAt?'<div class="muted">Вихід: '+esc(fmt(x.departureAt))+'</div>':'')+'<button class="secondary small" onclick="editVisitor(\''+x.id+'\')">Редагувати</button>'+(x.departureAt?'':'<button class="success small" onclick="exitVisitor(\''+x.id+'\')">Позначити вихід</button>')+'<button class="danger small" onclick="deleteVisitor(\''+x.id+'\')">Видалити</button></div>').join(''):'<div class="empty">Відвідувачів не знайдено</div>';
 $('shiftReport').textContent='Сьогодні: автомобілів заїхало — '+cars.filter(x=>sameDay(x.entryAt)).length+'; виїхало — '+cars.filter(x=>sameDay(x.exitAt)).length+'; залишилось — '+activeCars.length+'. Відвідувачів прийшло — '+visitors.filter(x=>sameDay(x.arrivalAt)).length+'; вийшло — '+visitors.filter(x=>sameDay(x.departureAt)).length+'; ще всередині — '+activeVisitors.length+'.';}
 async function exportData(){const [cars,visitors]=await Promise.all([all('cars'),all('visitors')]);const safeCars=await Promise.all(cars.map(async x=>({...x,photo:x.photo?await blobToData(x.photo):null})));const data={exportedAt:stamp(),cars:safeCars,visitors};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='guard-log-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);}
+async function importData(){
+ const file=$('backupFile').files[0];
+ if(!file){alert('Спочатку виберіть файл резервної копії JSON.');return;}
+ if(file.size>50*1024*1024){alert('Файл завеликий. Максимальний розмір — 50 МБ.');return;}
+ try{
+  const raw=JSON.parse(await file.text());
+  if(!raw||!Array.isArray(raw.cars)||!Array.isArray(raw.visitors)){throw new Error('Файл не схожий на резервну копію Журналу охорони.');}
+  const valid=(arr,kind)=>arr.every(x=>x&&typeof x==='object'&&typeof x.id==='string'&&x.id.length>0&&(kind==='cars'?typeof x.carNumber==='string':typeof x.type==='string'));
+  if(!valid(raw.cars,'cars')||!valid(raw.visitors,'visitors'))throw new Error('Структура записів у файлі пошкоджена або не підтримується.');
+  if(!confirm('Знайдено записів: автомобілі — '+raw.cars.length+', відвідувачі — '+raw.visitors.length+'. Об’єднати їх із поточною базою? Наявні записи з іншими ID залишаться.'))return;
+  const cars=raw.cars.map(x=>({...x,photo:typeof x.photo==='string'?dataUrlBlob(x.photo):null,updatedAt:x.updatedAt||stamp()}));
+  const visitors=raw.visitors.map(x=>({...x,updatedAt:x.updatedAt||stamp()}));
+  await new Promise((resolve,reject)=>{
+   const t=db.transaction(['cars','visitors'],'readwrite');
+   t.objectStore('cars').put;
+   for(const item of cars)t.objectStore('cars').put(item);
+   for(const item of visitors)t.objectStore('visitors').put(item);
+   t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||new Error('Імпорт скасовано базою даних.'));
+  });
+  $('backupFile').value='';
+  await render();
+  alert('Імпорт завершено. Автомобілів оброблено: '+cars.length+'. Відвідувачів оброблено: '+visitors.length+'.');
+ }catch(e){console.error(e);alert('Не вдалося імпортувати копію: '+e.message);}
+}
 function blobToData(blob){return new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(blob);});}
 (async()=>{try{db=await openDB();await migrateOld();$('storageStatus').textContent='✓ Локальна база активна. Дані залишаються на цьому телефоні.';await render();}catch(e){console.error(e);$('storageStatus').textContent='Помилка локальної бази: '+e.message;alert('Не вдалося відкрити локальну базу даних.');}})();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
